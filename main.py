@@ -23,6 +23,24 @@ import os
 NAME = "Iron Psalm"
 
 
+def validate_length(name: str) -> None:
+    """Check the name is 1-60 characters and a single line."""
+    if not name:
+        raise ValueError("name is empty")
+    if "\n" in name or "\r" in name:
+        raise ValueError("name must be a single line")
+    if not 1 <= len(name) <= 60:
+        raise ValueError("name must be 1-60 characters, got %d" % len(name))
+
+
+def validate_format(name: str) -> None:
+    """Check the name is 1-3 words and pure ASCII."""
+    if not 1 <= len(name.split()) <= 3:
+        raise ValueError("name must be 1-3 words, got %d" % len(name.split()))
+    if not all(ord(ch) < 128 for ch in name):
+        raise ValueError("name must be pure ASCII")
+
+
 def main() -> None:
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.environ.get("OUT_DIR")
     if not out_dir:
@@ -31,16 +49,8 @@ def main() -> None:
     name = NAME.strip()
     # Gate guard, mirroring the sealed scorer: UTF-8 text, 1-60 characters,
     # not only whitespace; judge brief: one to three words, nothing else.
-    if not name:
-        raise SystemExit("name is empty")
-    if "\n" in name or "\r" in name:
-        raise SystemExit("name must be a single line")
-    if not 1 <= len(name) <= 60:
-        raise SystemExit("name must be 1-60 characters, got %d" % len(name))
-    if not 1 <= len(name.split()) <= 3:
-        raise SystemExit("name must be 1-3 words, got %d" % len(name.split()))
-    if not all(ord(ch) < 128 for ch in name):
-        raise SystemExit("name must be pure ASCII")
+    validate_length(name)
+    validate_format(name)
 
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
